@@ -1,17 +1,26 @@
-name: "HCL AppScan CodeSweep"
+name: AppScan CodeSweep
+
 on:
+  push:
+    branches: [ main ]
   pull_request:
-    types: [closed]
+    branches: [ main ]
+
 jobs:
-  publish:
+  scan:
     runs-on: ubuntu-latest
     steps:
-      - name: Publish issues to ASoC
-        uses: HCL-TECH-SOFTWARE/appscan-codesweep-action@v2.1
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+
+      - name: Set up Java
+        uses: actions/setup-java@v3
         with:
-          asoc_key: ${{secrets.ASOC_KEY}}
-          asoc_secret: ${{secrets.ASOC_SECRET}}
-          publish_on_merge: true
-          application_id: <your ASoC application ID>
-    env: 
-      GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Run AppScan CodeSweep
+        uses: HCLAppScan/code-sweep-github-action@v1
+        with:
+          scanPath: '.'
+          failOnIssue: false
